@@ -37,7 +37,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
       if (user) {
         axios.post('http://localhost:5000/api/users/history', { toolId: propTool._id }, {
           headers: { Authorization: `Bearer ${user.token}` }
-        });
+        }).catch(() => {});
       }
       
       // Fetch reviews
@@ -152,7 +152,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                         <Star className="w-4 h-4" />
                         <span className="text-xs font-bold uppercase tracking-wider">Rating</span>
                       </div>
-                      <p className="text-xl font-bold text-white">{tool.rating.toFixed(1)} / 5.0</p>
+                      <p className="text-xl font-bold text-white">{(tool.rating || 0).toFixed(1)} / 5.0</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-slate-950/50 border border-white/5">
                       <div className="flex items-center space-x-2 text-purple-400 mb-2">
@@ -170,7 +170,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                         <span>Pros</span>
                       </h4>
                       <ul className="space-y-2">
-                        {tool.pros.map(pro => (
+                        {(tool.pros || []).map(pro => (
                           <li key={pro} className="flex items-start space-x-2 text-sm text-slate-300">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5" />
                             <span>{pro}</span>
@@ -184,7 +184,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                         <span>Cons</span>
                       </h4>
                       <ul className="space-y-2">
-                        {tool.cons.map(con => (
+                        {(tool.cons || []).map(con => (
                           <li key={con} className="flex items-start space-x-2 text-sm text-slate-300">
                             <AlertCircle className="w-4 h-4 text-red-500 mt-0.5" />
                             <span>{con}</span>
@@ -198,7 +198,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
 
               {activeTab === 'features' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {tool.features.map(feature => (
+                  {(tool.features || []).map(feature => (
                     <div key={feature} className="flex items-center space-x-3 p-4 rounded-xl bg-slate-950/50 border border-white/5">
                       <CheckCircle2 className="w-5 h-5 text-indigo-500" />
                       <span className="text-slate-200 font-medium">{feature}</span>
@@ -214,16 +214,16 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                     <div className="space-y-4">
                       <div className="flex justify-between items-center py-3 border-b border-white/5">
                         <span className="text-slate-400">Model Name</span>
-                        <span className="text-white font-bold">{tool.modelInfo.modelName}</span>
+                        <span className="text-white font-bold">{tool.modelInfo?.modelName || 'N/A'}</span>
                       </div>
                       <div className="flex justify-between items-center py-3 border-b border-white/5">
                         <span className="text-slate-400">Model Type</span>
-                        <span className="text-white font-bold">{tool.modelInfo.modelType}</span>
+                        <span className="text-white font-bold">{tool.modelInfo?.modelType || 'N/A'}</span>
                       </div>
                       <div className="flex justify-between items-center py-3 border-b border-white/5">
                         <span className="text-slate-400">API Availability</span>
-                        <span className={`font-bold ${tool.modelInfo.apiAccess ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {tool.modelInfo.apiAccess ? 'Yes' : 'No'}
+                        <span className={`font-bold ${tool.modelInfo?.apiAccess ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {tool.modelInfo?.apiAccess ? 'Yes' : 'No'}
                         </span>
                       </div>
                     </div>
@@ -236,7 +236,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                         <span className="font-bold text-white">Credits System</span>
                       </div>
                       <p className="text-slate-300 text-sm leading-relaxed">
-                        {tool.modelInfo.credits}
+                        {tool.modelInfo?.credits || 'N/A'}
                       </p>
                     </div>
                   </div>
@@ -247,7 +247,7 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="p-6 rounded-2xl border border-white/5 bg-slate-950/50 flex flex-col">
                     <h4 className="text-lg font-bold text-white mb-2">Free</h4>
-                    <p className="text-slate-400 text-sm mb-6">{tool.plans.free || 'No free plan available'}</p>
+                    <p className="text-slate-400 text-sm mb-6">{tool.plans?.free || 'No free plan available'}</p>
                     <div className="mt-auto">
                       <span className="text-2xl font-bold text-white">$0</span>
                     </div>
@@ -255,14 +255,14 @@ const ToolModal = ({ tool: propTool, isOpen, onClose }) => {
                   <div className="p-6 rounded-2xl border-2 border-indigo-500 bg-indigo-500/5 flex flex-col relative">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</div>
                     <h4 className="text-lg font-bold text-white mb-2">Pro</h4>
-                    <p className="text-slate-400 text-sm mb-6">{tool.plans.pro || 'Contact for pricing'}</p>
+                    <p className="text-slate-400 text-sm mb-6">{tool.plans?.pro || 'Contact for pricing'}</p>
                     <div className="mt-auto">
                       <span className="text-2xl font-bold text-white">Paid</span>
                     </div>
                   </div>
                   <div className="p-6 rounded-2xl border border-white/5 bg-slate-950/50 flex flex-col">
                     <h4 className="text-lg font-bold text-white mb-2">Enterprise</h4>
-                    <p className="text-slate-400 text-sm mb-6">{tool.plans.enterprise || 'Custom solutions for teams'}</p>
+                    <p className="text-slate-400 text-sm mb-6">{tool.plans?.enterprise || 'Custom solutions for teams'}</p>
                     <div className="mt-auto">
                       <span className="text-2xl font-bold text-white">Custom</span>
                     </div>

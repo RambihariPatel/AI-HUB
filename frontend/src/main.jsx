@@ -21,6 +21,20 @@ axios.interceptors.request.use(
   }
 );
 
+// Global Axios Response Interceptor: clear stale auth on 401
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || '';
+    const isAuthRequest = url.includes('/api/auth/login') || url.includes('/api/auth/register');
+    if (error.response?.status === 401 && !isAuthRequest) {
+      localStorage.removeItem('userInfo');
+      window.dispatchEvent(new Event('authInvalidated'));
+    }
+    return Promise.reject(error);
+  }
+);
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>

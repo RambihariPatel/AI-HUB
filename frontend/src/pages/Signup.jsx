@@ -14,13 +14,17 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (password.length < 6) {
+      toast.error('Password must be at least 6 characters long');
+      return;
+    }
     setLoading(true);
     try {
       await register(name, email, password);
       toast.success('Account created! Welcome to AI HUB');
       navigate('/');
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Registration failed');
+      toast.error(error.response?.data?.message || 'Unable to reach server. Please ensure the backend is running.');
     } finally {
       setLoading(false);
     }
@@ -78,8 +82,9 @@ const Signup = () => {
                 <input
                   type="password"
                   required
+                  minLength={6}
                   className="input-field pl-11"
-                  placeholder="••••••••"
+                  placeholder="•••••••• (min 6 chars)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />

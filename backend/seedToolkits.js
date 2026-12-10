@@ -2,12 +2,17 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8']);
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 import Toolkit from './models/Toolkit.js';
 import Tool from './models/Tool.js';
 
-await mongoose.connect(process.env.MONGO_URI);
+await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/ai-tools-hub');
 
 await Toolkit.deleteMany({ isOfficial: true });
 console.log('Cleared existing official toolkits...');

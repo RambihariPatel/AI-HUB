@@ -296,7 +296,7 @@ const ToolDetails = () => {
         if (user) {
           axios.post('http://localhost:5000/api/users/history', { toolId: id }, {
             headers: { Authorization: `Bearer ${user.token}` }
-          });
+          }).catch(() => {});
         }
 
         // Fetch related tools

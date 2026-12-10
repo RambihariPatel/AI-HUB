@@ -8,11 +8,23 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('userInfo');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    try {
+      const storedUser = localStorage.getItem('userInfo');
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch {
+      localStorage.removeItem('userInfo');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+
+    const handleAuthInvalidated = () => {
+      setUser(null);
+      localStorage.removeItem('userInfo');
+    };
+    window.addEventListener('authInvalidated', handleAuthInvalidated);
+    return () => window.removeEventListener('authInvalidated', handleAuthInvalidated);
   }, []);
 
   useEffect(() => {
@@ -28,16 +40,22 @@ export const AuthProvider = ({ children }) => {
           headers: { Authorization: `Bearer ${user.token}` }
         })
       ]).then(([favRes, colRes, subRes]) => {
-        const favIds = favRes.data.map(t => t._id || t);
-        const colIds = colRes.data.flatMap(c => c.tools.map(t => t._id || t));
+        const favIds = (favRes.data || []).map(t => t?._id || t).filter(Boolean);
+        const colIds = (colRes.data || []).flatMap(c => (c.tools || []).map(t => t?._id || t).filter(Boolean));
         const allSavedIds = Array.from(new Set([...favIds, ...colIds]));
         localStorage.setItem('favoritesList', JSON.stringify(allSavedIds));
         window.dispatchEvent(new Event('favoritesUpdated'));
 
-        const subIds = subRes.data.map(t => t._id || t);
+        const subIds = (subRes.data || []).map(t => t?._id || t).filter(Boolean);
         localStorage.setItem('alertSubscriptionsList', JSON.stringify(subIds));
         window.dispatchEvent(new Event('subscriptionsUpdated'));
-      }).catch(err => console.error('Error fetching favorites, collections & subscriptions:', err));
+      }).catch(err => {
+        console.error('Error fetching favorites, collections & subscriptions:', err);
+        if (err.response?.status === 401) {
+          setUser(null);
+          localStorage.removeItem('userInfo');
+        }
+      });
     } else {
       localStorage.removeItem('favoritesList');
       localStorage.removeItem('alertSubscriptionsList');
@@ -48,7 +66,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const { data } = await axios.post('http://localhost:5000/api/auth/login', {
-      email,
+      email: email.trim().toLowerCase(),
       password,
     });
     setUser(data);
@@ -58,8 +76,8 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (name, email, password) => {
     const { data } = await axios.post('http://localhost:5000/api/auth/register', {
-      name,
-      email,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       password,
     });
     setUser(data);

@@ -37,7 +37,7 @@ export const addToHistory = async (req, res) => {
     const user = await User.findById(req.user._id);
 
     // Remove if already in history to move to top
-    user.history = user.history.filter((h) => h.tool.toString() !== toolId);
+    user.history = user.history.filter((h) => h.tool && h.tool.toString() !== toolId);
 
     user.history.unshift({ tool: toolId });
 

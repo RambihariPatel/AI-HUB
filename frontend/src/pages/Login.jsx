@@ -19,7 +19,7 @@ const Login = () => {
       toast.success('Welcome back!');
       navigate('/');
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Login failed');
+      toast.error(error.response?.data?.message || 'Unable to reach server. Please ensure the backend is running.');
     } finally {
       setLoading(false);
     }

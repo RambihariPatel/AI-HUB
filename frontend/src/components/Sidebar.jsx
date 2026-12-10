@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { 
   PenTool, Code, Image as ImageIcon, Video, Music, 
   Database, Zap, BarChart3, GraduationCap, Bot,
@@ -69,9 +70,9 @@ const Sidebar = ({ activeCategory, onCategoryChange }) => {
         <div className="mt-12 p-4 rounded-2xl bg-gradient-to-br from-indigo-600/20 to-purple-600/20 border border-indigo-500/20">
           <h3 className="text-sm font-bold text-indigo-300 mb-2">Want to list your tool?</h3>
           <p className="text-xs text-slate-400 mb-4">Reach thousands of developers and AI enthusiasts.</p>
-          <button className="w-full py-2 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-bold rounded-lg transition-all">
+          <Link to="/submit-tool" className="block text-center w-full py-2 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-bold rounded-lg transition-all">
             Submit Tool
-          </button>
+          </Link>
         </div>
       </div>
     </aside>

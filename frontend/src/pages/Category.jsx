@@ -22,6 +22,10 @@ const CategoryPage = () => {
   const [sortBy, setSortBy] = useState('rating');
 
   useEffect(() => {
+    setActiveCategory(categoryName || 'All');
+  }, [categoryName]);
+
+  useEffect(() => {
     fetchTools();
   }, [activeCategory, pricingFilter, modelFilter, minRating, sortBy]);
 

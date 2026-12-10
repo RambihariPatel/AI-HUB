@@ -2,10 +2,13 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8']);
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import Tool from '../models/Tool.js';
 
-dotenv.config();
-dotenv.config({ path: 'backend/.env' });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 // Helper to create tool with all required fields
 const createTool = (data, index) => {
@@ -258,7 +261,7 @@ const tools = toolsData.map((t, index) => createTool(t, index));
 
 const seedDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/ai-tools-hub');
     console.log('Connected to MongoDB for seeding...');
     await Tool.deleteMany({});
     await Tool.insertMany(tools);

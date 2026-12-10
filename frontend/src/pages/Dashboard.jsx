@@ -975,21 +975,22 @@ const Dashboard = () => {
                   {/* Tools Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {expandedFolderId === 'favorites' ? (
-                      favorites.length === 0 ? (
+                      favorites.filter(Boolean).length === 0 ? (
                         <div className="col-span-full text-center py-20 bg-slate-900/10 rounded-[2.5rem] border border-dashed border-white/5">
                           <Bookmark className="w-12 h-12 text-slate-800 mx-auto mb-4" />
                           <h4 className="font-bold text-slate-400">Folder is empty</h4>
                           <p className="text-xs text-slate-600 mt-1">Add tools to General Favorites using the heart icon.</p>
                         </div>
                       ) : (
-                        favorites.map(tool => (
+                        favorites.filter(Boolean).map(tool => (
                           <ToolCard key={tool._id} tool={tool} />
                         ))
                       )
                     ) : (
                       (() => {
                         const activeFolder = collections.find(c => c._id === expandedFolderId);
-                        if (!activeFolder || activeFolder.tools.length === 0) {
+                        const folderTools = activeFolder?.tools?.filter(Boolean) || [];
+                        if (!activeFolder || folderTools.length === 0) {
                           return (
                             <div className="col-span-full text-center py-20 bg-slate-900/10 rounded-[2.5rem] border border-dashed border-white/5">
                               <Folder className="w-12 h-12 text-slate-800 mx-auto mb-4" />
@@ -998,7 +999,7 @@ const Dashboard = () => {
                             </div>
                           );
                         }
-                        return activeFolder.tools.map(tool => (
+                        return folderTools.map(tool => (
                           <ToolCard key={tool._id} tool={tool} />
                         ));
                       })()
@@ -1042,7 +1043,7 @@ const Dashboard = () => {
 
                         <div className="shrink-0 flex items-center gap-4 text-xs w-full sm:w-auto justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-white/5">
                           <span className="text-slate-500 font-medium">
-                            Visited {new Date(item.visitedAt).toLocaleDateString()}
+                            Visited {new Date(item.viewedAt || item.visitedAt || Date.now()).toLocaleDateString()}
                           </span>
                           <Link to={`/tool/${tool._id}`} className="px-4 py-2 bg-slate-900 hover:bg-slate-800 border border-white/5 text-slate-300 rounded-xl font-bold transition-all">
                             View Tool
